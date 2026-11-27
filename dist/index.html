@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcf7f8">
+  <meta name="description" content="Explore a simple logistic regression model for the Wisconsin Diagnostic Breast Cancer dataset.">
+  <title>Breast Tumor Classifier | Tumor Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="model-data.js" defer></script>
+  <script src="predictor.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="wrap nav">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tumor Lab</a>
+      <nav aria-label="Main navigation">
+        <a href="#classifier">Classifier</a>
+        <a href="#results">Model results</a>
+        <a href="#method">How it works</a>
+      </nav>
+      <a class="dataset-link" href="https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data">View dataset</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-image">
+        <img src="cell-study.webp" alt="" width="1250" height="833" fetchpriority="high">
+      </div>
+      <div class="hero-content">
+        <p class="hero-label">Wisconsin Diagnostic dataset</p>
+        <h1 id="hero-title">Breast tumor<br>classification <em>with machine learning</em></h1>
+        <p class="hero-description">Explore how three cell measurements help a simple model classify a sample as benign or malignant.</p>
+        <a class="button hero-button" href="#classifier">Try the classifier</a>
+      </div>
+      <p class="image-credit">Microscopy-inspired illustration</p>
+    </section>
+
+    <section class="section classifier-section" id="classifier" aria-labelledby="classifier-title">
+      <div class="section-heading">
+        <h2 id="classifier-title">Try the classifier</h2>
+        <p>Load a dataset example or edit the three values to see how the prediction changes.</p>
+      </div>
+      <div class="demo-grid">
+        <form class="card input-card" id="prediction-form">
+          <div class="input-heading">
+            <h3>Cell measurements</h3>
+            <button class="text-button" type="reset">Reset</button>
+          </div>
+          <div class="example-buttons" aria-label="Load a test example">
+            <button class="example-button" type="button" data-example="benign"><span class="dot dot-benign" aria-hidden="true"></span>Benign example</button>
+            <button class="example-button" type="button" data-example="malignant"><span class="dot dot-malignant" aria-hidden="true"></span>Malignant example</button>
+          </div>
+          <div class="field">
+            <div class="field-copy">
+              <label for="radius">Mean radius</label>
+              <p id="radius-hint">Average distance from center to edge</p>
+            </div>
+            <input id="radius" name="radius" type="number" step="any" inputmode="decimal" placeholder="e.g. 11.41" aria-describedby="radius-hint" required>
+          </div>
+          <div class="field">
+            <div class="field-copy">
+              <label for="texture">Mean texture</label>
+              <p id="texture-hint">Variation in gray levels</p>
+            </div>
+            <input id="texture" name="texture" type="number" step="any" inputmode="decimal" placeholder="e.g. 10.82" aria-describedby="texture-hint" required>
+          </div>
+          <div class="field">
+            <div class="field-copy">
+              <label for="concave">Mean concave points</label>
+              <p id="concave-hint">Measure of inward dents along the edge</p>
+            </div>
+            <input id="concave" name="concave" type="number" step="any" inputmode="decimal" placeholder="e.g. 0.02623" aria-describedby="concave-hint" required>
+          </div>
+          <button class="button primary-button" type="submit">Run prediction</button>
+        </form>
+
+        <section class="card result-card" aria-labelledby="prediction-title">
+          <h3 id="prediction-title">Model prediction</h3>
+          <div class="result-live" aria-live="polite" aria-atomic="true">
+            <div class="empty-result" id="empty-result">
+              <div class="orbit" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <p class="empty-title">Awaiting measurements</p>
+              <p>Run a prediction to see the model’s class scores.</p>
+            </div>
+            <div class="prediction" id="prediction" hidden>
+              <p class="prediction-label" id="prediction-label"></p>
+              <p class="reference-label" id="reference-label" hidden></p>
+              <div class="scores">
+                <div class="score">
+                  <span>Benign</span><strong id="benign-score"></strong>
+                  <div class="score-track" aria-hidden="true"><span id="benign-bar"></span></div>
+                </div>
+                <div class="score">
+                  <span>Malignant</span><strong id="malignant-score"></strong>
+                  <div class="score-track" aria-hidden="true"><span id="malignant-bar"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="result-note">For education only. Use dataset examples for demonstration.</p>
+        </section>
+      </div>
+      <noscript><p class="noscript">Enable JavaScript to run predictions and view the model results.</p></noscript>
+    </section>
+
+    <section class="section" id="results" aria-labelledby="results-title">
+      <div class="section-heading">
+        <h2 id="results-title">Model results</h2>
+        <p>Performance on <strong id="test-copy">held-out</strong> samples the model had never seen during training.</p>
+        <p id="tuning-summary" hidden></p>
+      </div>
+      <div class="results-grid">
+        <div class="metrics-stack">
+          <article class="card metric">
+            <div><h3>Test accuracy</h3><p id="accuracy-copy">Correct classifications among all test samples.</p></div>
+            <strong id="accuracy">—</strong>
+          </article>
+          <article class="card metric">
+            <div><h3>Malignant recall</h3><p id="recall-copy">Malignant samples the model correctly identified.</p></div>
+            <strong id="recall">—</strong>
+          </article>
+        </div>
+        <article class="card matrix-card">
+          <h3>Confusion matrix</h3>
+          <table aria-label="Counts by actual and predicted class">
+            <thead>
+              <tr><td></td><th scope="col">Predicted benign</th><th scope="col">Predicted malignant</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Actual benign</th><td class="correct" id="true-benign">—</td><td class="error" id="false-malignant">—</td></tr>
+              <tr><th scope="row">Actual malignant</th><td class="error" id="false-benign">—</td><td class="correct" id="true-malignant">—</td></tr>
+            </tbody>
+          </table>
+          <p id="matrix-note">The diagonal shows correct predictions.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section method-section" id="method" aria-labelledby="method-title">
+      <div class="section-heading">
+        <h2 id="method-title">How it works</h2>
+        <p>From cell measurements to a class prediction.</p>
+      </div>
+      <div class="method-grid">
+        <article class="method-step">
+          <span class="step-symbol data-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h3>Split the data</h3>
+          <p>The dataset has <span id="total-rows">569</span> labeled samples. The training split is used to fit the model, and the test split is used to measure how it performs on unseen rows.</p>
+        </article>
+        <article class="method-step">
+          <span class="step-symbol scale-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h3>Tune the pipeline</h3>
+          <p>StandardScaler puts measurements on a common scale. GridSearchCV compares five values of <code>C</code> for logistic regression using the training split.</p>
+        </article>
+        <article class="method-step">
+          <span class="step-symbol score-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h3>Predict the class</h3>
+          <p>Logistic regression combines the scaled inputs into a score from 0 to 1. A malignant score above 0.5 gives a malignant prediction.</p>
+        </article>
+      </div>
+
+      <div class="data-banner">
+        <div>
+          <h3>Wisconsin Diagnostic Breast Cancer dataset</h3>
+          <p>Measurements describe cell nuclei in images from fine needle aspirates of breast masses.</p>
+        </div>
+        <a class="button outline-button" href="https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data">Get data on Kaggle</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Tumor Lab</a>
+      <p>Educational machine learning project</p>
+      <div class="footer-links">
+        <a id="project-download" href="breast-tumor-classifier.zip?v=4" download hidden>Download project files</a>
+        <a id="notebook-download" href="breast-tumor-classification.ipynb?v=4" download hidden>Download notebook</a>
+        <a href="https://doi.org/10.24432/C5DW2B">Original UCI dataset</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
